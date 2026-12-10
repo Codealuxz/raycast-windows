@@ -137,6 +137,10 @@ Pour le débogage, RayCast écrit un journal `raycast.log` dans son dossier cour
 
 ## Structure du projet
 
+<p align="center">
+  <img src="docs/readme/stack.svg" alt="Stack : C#, .NET 7, WPF, Windows Forms, RegisterHotKey, hook clavier, registre, Windows Search, config.json, exe_cache.json, Newtonsoft.Json, HttpClient, API Gemini, Inno Setup, Visual Studio, dotnet CLI" width="100%">
+</p>
+
 | Fichier | Rôle |
 |---|---|
 | `App.xaml.cs` | Démarrage : instance unique (mutex), arrêt des anciennes instances, journal de démarrage |
