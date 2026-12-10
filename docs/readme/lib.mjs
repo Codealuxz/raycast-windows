@@ -170,8 +170,7 @@ export function icon(name, { x, y, size = 24, color = C.ink, width = 2 }) {
   return `<g class="ic" transform="translate(${x} ${y}) scale(${(size / 24).toFixed(4)})" stroke="${color}" stroke-width="${width}">${ICONS[name]}</g>`;
 }
 
-// Le logo (une sphère en dégradé vert vers bleu) réduit à ses deux teintes en aplat, coupées en diagonale.
-export const mark = (x, y, size) => {
-  const r = size / 2, cx = x + r, cy = y + r, k = r * Math.SQRT1_2;
-  return `<g><circle cx="${cx}" cy="${cy}" r="${r}" fill="${C.green}"/><path d="M${(cx - k).toFixed(2)} ${(cy - k).toFixed(2)}A${r} ${r} 0 0 0 ${(cx + k).toFixed(2)} ${(cy + k).toFixed(2)}Z" fill="${C.blue}"/></g>`;
-};
+// Le logo de l'app (Assets/default_icon.png), réduit à 96 px dans docs/readme/logo.png et embarqué en base64.
+const LOGO = fs.readFileSync(new URL('./logo.png', import.meta.url)).toString('base64');
+export const mark = (x, y, size) =>
+  `<image x="${x}" y="${y}" width="${size}" height="${size}" href="data:image/png;base64,${LOGO}"/>`;
