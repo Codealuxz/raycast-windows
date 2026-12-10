@@ -1,0 +1,5 @@
+Open Sans
+Copyright 2020 The Open Sans Project Authors (https://github.com/googlefonts/opensans)
+
+Sous-ensembles statiques (400 et 600) de la version variable, embarqués dans les SVG de ce dossier.
+Police distribuée sous licence SIL Open Font License 1.1 : https://openfontlicense.org
