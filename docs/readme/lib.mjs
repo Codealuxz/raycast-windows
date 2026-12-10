@@ -82,10 +82,14 @@ const BASE_CSS = `
 @media (prefers-reduced-motion:reduce){*{animation:none!important}}
 `;
 
+// La lueur de l'app : DropShadowEffect #f8bfbf (repos) et #ee8c8c (focus), BlurRadius 10, sans décalage.
+const GLOW = `<filter id="glow" x="-30%" y="-60%" width="160%" height="220%" color-interpolation-filters="sRGB"><feDropShadow dx="0" dy="0" stdDeviation="7" flood-color="${C.glow}" flood-opacity="1"/></filter>
+<filter id="glowFocus" x="-30%" y="-60%" width="160%" height="220%" color-interpolation-filters="sRGB"><feDropShadow dx="0" dy="0" stdDeviation="5" flood-color="${C.focus}" flood-opacity=".75"/></filter>`;
+
 export function svg(w, h, body, { css = '', title = '' } = {}) {
   const used = new Set([...body.matchAll(/class="(s4|s6)\b/g)].map(m => CLASS_FONT[m[1]]));
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" fill="none" role="img"${title ? ` aria-label="${esc(title)}"` : ''}>
-${title ? `<title>${esc(title)}</title>` : ''}<defs><style>${fontCss(used)}${BASE_CSS}${css}</style></defs>
+${title ? `<title>${esc(title)}</title>` : ''}<defs><style>${fontCss(used)}${BASE_CSS}${css}</style>${body.includes('url(#glow') ? GLOW : ''}</defs>
 ${body}
 </svg>
 `;
@@ -102,13 +106,12 @@ export function text(str, { x = 0, y = 0, cls = 's4', size = 16, fill = C.ink, t
   return `<text x="${x}" y="${y}" class="${cls}" font-size="${size}" fill="${fill}"${ls}${an}${st}${extra}>${esc(str)}</text>`;
 }
 
-// Titre mot par mot. Le mot mis en avant prend le style de la barre au focus : fond #fff5f5, bord #ee8c8c, rayon plein.
+// Titre mot par mot ; le mot mis en avant passe simplement en rose (#ee8c8c, bordure de la barre au focus).
 export function splitTitle(lines, { x, y, size, lh, cls = 's6', fill = C.ink, delay = 0, step = 0.06, highlight = null, anchor = 'start' }) {
   const font = CLASS_FONT[cls];
   const tracking = -0.02;
   const space = measure(' ', font, size);
   const wordW = w => measure(w, font, size, tracking);
-  let marks = '';
   let words = '';
   let i = 0;
   lines.forEach((line, li) => {
@@ -116,29 +119,15 @@ export function splitTitle(lines, { x, y, size, lh, cls = 's6', fill = C.ink, de
     const lineW = ws.reduce((a, w) => a + wordW(w), 0) + space * (ws.length - 1);
     let cx = anchor === 'middle' ? x - lineW / 2 : x;
     const ly = y + li * lh;
-    let hl = null;
-    const lineX = cx;
-    const flush = () => {
-      if (!hl) return;
-      const hh = size * 1.18;
-      marks += `<rect x="${(hl.x - size * 0.32).toFixed(1)}" y="${(ly - size * 0.9).toFixed(1)}" width="${(hl.end - hl.x + size * 0.64).toFixed(1)}" height="${hh.toFixed(1)}" rx="${(hh / 2).toFixed(1)}" fill="${C.focusBg}" stroke="${C.focus}" stroke-width="2" class="fb" style="transform-origin:left;animation:wipe .8s ${EASE} ${(hl.d + 0.3).toFixed(3)}s both"/>`;
-      hl = null;
-    };
     for (const word of ws) {
-      const w = wordW(word);
       const d = delay + i * step;
-      const isHl = highlight && highlight.has(word.replace(/[.,!?:]/g, ''));
-      // Le cadre déborde du mot : on lui laisse de la place de chaque côté.
-      if (isHl && !hl && cx > lineX) cx += size * 0.34;
-      if (!isHl && hl) { flush(); cx += size * 0.34; }
-      if (isHl) { if (!hl) hl = { x: cx, d }; hl.end = cx + w; }
-      words += `<text x="${cx.toFixed(1)}" y="${ly}" class="${cls}" font-size="${size}" fill="${isHl ? C.ink : fill}" letter-spacing="${(tracking * size).toFixed(2)}" style="animation:rise .9s ${EASE} ${d.toFixed(3)}s both">${esc(word)}</text>`;
-      cx += w + space;
+      const hot = highlight && highlight.has(word.replace(/[.,!?:]/g, ''));
+      words += `<text x="${cx.toFixed(1)}" y="${ly}" class="${cls}" font-size="${size}" fill="${hot ? C.focus : fill}" letter-spacing="${(tracking * size).toFixed(2)}" style="animation:rise .9s ${EASE} ${d.toFixed(3)}s both">${esc(word)}</text>`;
+      cx += wordW(word) + space;
       i++;
     }
-    flush();
   });
-  return { svg: marks + words, end: delay + i * step };
+  return { svg: words, end: delay + i * step };
 }
 
 // Petit label en majuscules espacées, dans la police de l'app.
